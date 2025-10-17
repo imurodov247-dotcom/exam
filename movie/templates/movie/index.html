@@ -6,21 +6,21 @@
     <title>Document</title>
 </head>
 <body>
-    <h1>Barcha kinolar : !</h1>
-    <a href="{% url 'create' %}"> Yangi kino qoshish</a>
-    <a href="{% url 'search' %}">Kinolarni qidirish oynasi</a>
-    <a href="{% url 'search' %}">Kinoni o'chirish</a>
-    
-   {% for kino  in kinolar   %}   
-        
-            <h3>Kino nomi :{{kino.id}} - {{kino.title}}</h3>
-            <p>Chiqgan_yili:{{kino.age}}</p>
-            <p>Rejjisyor:{{kino.director}}</p>
-            <p>Manosi:{{kino.description}}</p>
-           
-            
+    <h1>Barcha kinolar</h1>
+<a href="{% url 'create' %}">Yangi kino qo'shish</a>
+<a href="{% url 'search' %}">Kinolarni qidirish</a>
 
-    {% endfor %}
 
+{% for kino in kinolar %}
+    <h3>Kino: {{ kino.id }} - {{ kino.title }}</h3>
+    <p>Chiqgan yili: {{ kino.release_date }}</p>
+    <p>Rejissor: {{ kino.director }}</p>
+    <p>Janr: {{ kino.genre }}</p>
+    <p>{{ kino.description }}</p>
+    {% if kino.image %}
+        <img src="{{ kino.image.url }}" alt="{{ kino.title }}" style="max-width:150px;">
+    {% endif %}
+    <a href="{% url 'movie_detail' kino.pk %}">Batafsil</a>
+{% endfor %}
 </body>
 </html>

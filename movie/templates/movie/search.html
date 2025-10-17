@@ -6,45 +6,30 @@
     <title>Document</title>
 </head>
 <body>
-    <form action="{% url 'search' %}">
-        <p>
+    <form action="{% url 'search' %}" method="get">
+    <label>Title: <input type="text" name="title" value="{{ saved.title }}"></label>
+    <label>Director: <input type="text" name="director" value="{{ saved.director }}"></label>
+    <label>Genre: <input type="text" name="genre" value="{{ saved.genre }}"></label>
+    <label>Rating: <input type="text" name="rating" value="{{ saved.rating }}"></label>
+    <label>Description: <input type="text" name="description" value="{{ saved.description }}"></label>
+    <button type="submit">Qidirish</button>
+</form>
 
-            
-        <label for="title">Title :</label>
-        <input type="text" value="{{ saved.title }}" name="title" id="title">
+{% for kino in kinolar %}
+    <h3>Kino nomi: {{ kino.id }} - {{ kino.title }}</h3>
+    <p>Chiqgan yili: {{ kino.release_date }}</p>
+    <p>Rejissyor: {{ kino.director }} | Janr: {{ kino.genre }}</p>
+    <p>Manosi: {{ kino.description }}</p>
+    {% if kino.image %}
+        <img src="{{ kino.image.url }}" alt="{{ kino.title }}" style="max-width:200px;">
+    {% endif %}
+    <a href="{% url 'movie_detail' kino.pk %}">Batafsil</a>
+    <a href="{% url 'update_kino' kino.pk %}">Tahrirlash</a>
+    <a href="{% url 'delete_kino' kino.pk %}">O'chirish</a>
+{% empty %}
+    <p>Hech nima topilmadi.</p>
+{% endfor %}
 
-        </p>
-      
-        <p>
-              <label for="director">Rejissyor :</label>
-            <input type="number" value="{{ saved.director }}" name="director" id="director">
-
-        </p>
-      
-        <p>
-            <label for="release_date">Chiqgan_yili :</label>
-            <input type="text" value="{{ saved.release_date }}" name="release_date" id="release_date">
-
-        </p>
-       
-        <p>
-            <label for="rating">Bahosi :</label>
-            <input type="text" name="rating" value="{{ saved.rating }}" id="rating">
-
-        </p>
-       
-        <button type="submit">Qidirish</button>
-
-         {% for kino  in kinolar   %}   
-        
-            <h3>Kino nomi :{{kino.id}} - {{kino.title}}</h3>
-            <p>Chiqgan_yili:{{kino.release_date}}</p>
-            <p>Rejjisyor:{{kino.director}} at {{kino.genre}}</p>
-            <p>Manosi:{{kino.description}}</p>
-          
-            
-
-        {% endfor %}
         
     </form>
 </body>

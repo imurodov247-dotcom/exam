@@ -1,60 +1,65 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Movie
 from .forms import MovieForm
-
- # Create your views here.
+from django.db import models  
 
 def index(request):
-    kinolar = Movie.objects.all()
-    return render(request,"movie/index.html",{"kinolar":kinolar})
+    kinolar = Movie.objects.all().order_by('-release_date')
+    return render(request, "movie/index.html", {"kinolar": kinolar})
 
+def movie_detail(request, pk):
+    kino = get_object_or_404(Movie, pk=pk)
+    return render(request, "movie/detail.html", {"kino": kino})
 
 def create_kino(request):
-    form = MovieForm()
-    print(form)
-    
-    if request.method =="POST":
-        form = Movie(request.POST)
+    if request.method == "POST":
+        form = MovieForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             return redirect("index")
-    return render(request,"movie/create.html", {"form": form})
+    else:
+        form = MovieForm()
+    return render(request, "movie/create.html", {"form": form})
+
+def update_kino(request, pk):
+    kino = get_object_or_404(Movie, pk=pk)
+    if request.method == "POST":
+        form = MovieForm(request.POST, request.FILES, instance=kino)
+        if form.is_valid():
+            form.save()
+            return redirect("movie_detail", pk=kino.pk)
+    else:
+        form = MovieForm(instance=kino)
+    return render(request, "movie/update.html", {"form": form, "kino": kino})
+
+def delete_kino(request, pk):
+    kino = get_object_or_404(Movie, pk=pk)
+    if request.method == "POST":
+        kino.delete()
+        return redirect("index")
+    return render(request, "movie/confirm_delete.html", {"kino": kino})
 
 def search(request):
-    tit = request.GET.get("title")  
-    dir = request.GET.get('director')  
-    gen = request.GET.get('genre')  
-    rat = request.GET.get('rating')
-    desc = request.GET.get('description')
-      
-    
-    if not tit and not dir and not gen and not rat :
-            return render (request,"movie/search.html", {"kinolar" : []})  
+    title = request.GET.get("title", "").strip()
+    director = request.GET.get("director", "").strip()
+    genre = request.GET.get("genre", "").strip()
+    rating = request.GET.get("rating", "").strip()
+    description = request.GET.get("description", "").strip()
 
-        
     kinolar = Movie.objects.all()
 
-    if tit :
-        kinolar = kinolar.filter(title__contains = tit) 
-     
-    if dir :
-        kinolar = kinolar.filter(director__contains = dir)
-        
-    if gen :
-        kinolar = kinolar .filter(gen__contains = gen)
-        
-    if desc : 
-        kinolar = kinolar.filter(desc__contains = desc)
-        
-        
-    return render (request,"movie/search.html", {"kinolar" : kinolar, 'saved': request.GET})  
-         
-def delete(request):
-    tit = request.DELETE.delete("title")  
-    dir = request.DELETE.delete('director')  
-    gen = request.DELETE.delete('genre')  
-    rat = request.DELETE.delete('rating')
-    desc = request.DELETE.delete('description')
-      
-      
-    return render (request,"movie/delete.html", {"kinolar" : kinolar, 'saved': request.DELETE})
+    if title:
+        kinolar = kinolar.filter(title__icontains=title)
+    if director:
+        kinolar = kinolar.filter(director__icontains=director)
+    if genre:
+        kinolar = kinolar.filter(genre__icontains=genre)
+    if rating:
+        try:
+            kinolar = kinolar.filter(rating=rating)
+        except:
+            pass
+    if description:
+        kinolar = kinolar.filter(description__icontains=description)
+
+    return render(request, "movie/search.html", {"kinolar": kinolar, "saved": request.GET})

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Barcha kinolar : !</h1>
+    <a href="{% url 'create' %}"> Yangi kino qoshish</a>
+    <a href="{% url 'search' %}">Kinolarni qidirish oynasi</a>
+    <a href="{% url 'search' %}">Kinoni o'chirish</a>
+    
+   {% for kino  in kinolar   %}   
+        
+            <h3>Kino nomi :{{kino.id}} - {{kino.title}}</h3>
+            <p>Chiqgan_yili:{{kino.age}}</p>
+            <p>Rejjisyor:{{kino.director}}</p>
+            <p>Manosi:{{kino.description}}</p>
+           
+            
+
+    {% endfor %}
+
+</body>
+</html>
